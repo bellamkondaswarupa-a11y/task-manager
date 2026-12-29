@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Task Manager</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <main>
+    <h1>Task Manager</h1>
+
+    <section class="toolbar">
+      <input id="search" placeholder="Search tasks..." />
+      <select id="statusFilter">
+        <option value="">All</option><option value="open">Open</option><option value="done">Done</option>
+      </select>
+      <select id="priorityFilter">
+        <option value="">All priorities</option><option>Low</option><option>Medium</option><option>High</option>
+      </select>
+    </section>
+
+    <section class="add">
+      <input id="title" placeholder="New task title" />
+      <select id="priority"><option>Low</option><option selected>Medium</option><option>High</option></select>
+      <input id="dueDate" type="date" />
+      <button id="add">Add</button>
+    </section>
+    <p id="error" role="alert"></p>
+
+    <table>
+      <thead><tr><th>Done</th><th>Title</th><th>Priority</th><th>Due</th><th></th></tr></thead>
+      <tbody id="list"></tbody>
+    </table>
+
+    <nav class="pager">
+      <button id="prev">Prev</button>
+      <span id="pageInfo"></span>
+      <button id="next">Next</button>
+    </nav>
+  </main>
+  <script src="app.js"></script>
+</body>
+</html>
