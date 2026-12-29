@@ -41,10 +41,21 @@ function render(data) {
     cbTd.appendChild(cb);
 
     const delTd = document.createElement('td');
+    const edit = document.createElement('button');
+    edit.textContent = 'Edit'; edit.className = 'edit';
+    edit.onclick = async () => {
+      const title = window.prompt('Edit task title', t.title);
+      if (title === null) return;
+      $('error').textContent = '';
+      try {
+        await api(`/api/tasks/${t.id}`, { method: 'PATCH', body: JSON.stringify({ title }) });
+        load();
+      } catch (e) { $('error').textContent = e.message; }
+    };
     const del = document.createElement('button');
     del.textContent = 'Delete'; del.className = 'delete';
     del.onclick = async () => { await api(`/api/tasks/${t.id}`, { method: 'DELETE' }); load(); };
-    delTd.appendChild(del);
+    delTd.append(edit, ' ', del);
 
     tr.append(cbTd, cell(t.title, 'title'), cell(t.priority, 'badge ' + t.priority), cell(t.dueDate || '-'), delTd);
     list.appendChild(tr);
