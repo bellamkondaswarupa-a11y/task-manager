@@ -149,6 +149,12 @@ build_results:
   package: "dist/task-manager-1.0.0.tgz"
   npm_audit_vulnerabilities: 0
   notes: "npm reported a deprecation warning for prebuild-install."
+deployment_results:
+  method: "Existing local app"
+  url: "http://localhost:3000"
+  status: 200
+  result: "PASS; served the Task Manager page."
+  package_deployment_verified: false
 human_validation:
   completed:
     - "User confirmed clearing completed tasks preserved the open task and disabled the action at zero."

@@ -260,5 +260,5 @@ validation:
   passed: true
   errors: []
   warnings:
-    - "Jira status updates, PR creation/review, and deployment are pending."
+    - "Jira status updates and PR creation/review are pending; deployment from the package was not verified."
   blocking_issues: []

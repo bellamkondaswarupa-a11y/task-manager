@@ -1,6 +1,6 @@
 # Task Manager Enhancement Analysis
 
-- **Status:** Implementation and human review complete; Jira/PR/deployment pending
+- **Status:** Implementation, human review, and local app verification complete; Jira/PR pending
 - **Date:** 2026-12-30
 - **Scope:** Existing Task Manager and the two enhancements tracked in Jira project MLG1
 
@@ -45,7 +45,7 @@ After separate approval, `build.sh` ran through Git Bash, restored locked depend
 
 1. **Add-task input race:** `public/app.js` clears the title input after the add request returns. Text entered while that request is pending can be lost. This is also listed in `PLAN.md`.
 2. **Oversized request body handling:** `src/app.js` handles malformed JSON specifically, but other body-parser errors fall through to the generic 500 response. `PLAN.md` identifies oversized payloads as an example.
-3. **Jira/PR/deployment:** Jira references use the MLG1 keys, but issue statuses have not been updated and no PR or deployment has been created or validated.
+3. **Jira/PR:** Jira references use the MLG1 keys, but issue statuses have not been updated and no PR has been created. The local app responded with HTTP 200 at `http://localhost:3000`; deployment from the packaged archive was not tested.
 
 ## Dependency Assessment Note
 
@@ -56,10 +56,11 @@ The local JavaScript dependency assessment separately reported available updates
 The user manually confirmed that clearing completed tasks removed the completed row, preserved the open task, and disabled the action when none remained. The user also confirmed that canceling a title edit left the saved title unchanged.
 The user accepted the current browser-native title prompt for this project.
 The user confirmed that the implementation review is complete.
+The local Task Manager at `http://localhost:3000` returned HTTP 200 and served the application page.
 
 ## Recommended Human Review
 
 - Review the known add-input race and oversized-body error behavior before accepting the plan.
 - Review Jira issue statuses, then decide whether to update them and create a PR.
 
-**Gate:** Human implementation review is complete. Jira status updates, PR creation/review, and deployment remain pending.
+**Gate:** Human implementation review and local app verification are complete. Jira status updates and PR creation/review remain pending.

@@ -16,6 +16,7 @@
 4. [x] Update the README and synchronize Jira references with the MLG1 backlog.
 5. [x] Run `npm test`; all 16 Playwright tests pass.
 6. [x] Run `build.sh` through Git Bash after approval; it restored dependencies, passed all tests, and created `dist/task-manager-1.0.0.tgz`.
+7. [x] Verify the local app responds at `http://localhost:3000`.
 
 ## Definition of done
 
