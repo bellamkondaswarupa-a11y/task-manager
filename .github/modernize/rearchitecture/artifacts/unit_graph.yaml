@@ -1,0 +1,50 @@
+units:
+  - name: task-manager-ui
+    trigger: page
+    trigger_detail: "GET /, the task-list page and its browser interactions"
+    source_anchors:
+      - path: public/index.html
+      - path: public/app.js
+      - path: public/styles.css
+    exported_signature: []
+    dynamic_entrypoints: []
+    depends_on:
+      - unit: task-manager-api
+        via: "HTTP requests through the browser api() helper to /api/tasks endpoints"
+    shared_refs: []
+  - name: task-manager-api
+    trigger: api
+    trigger_detail: "HTTP API: GET/POST /api/tasks, PATCH /api/tasks/:id, PATCH /api/tasks/:id/toggle, DELETE /api/tasks/completed, DELETE /api/tasks/:id"
+    source_anchors:
+      - path: server.js
+        line: 4
+      - path: src/app.js
+        line: 29
+      - path: src/db.js
+        line: 5
+      - path: db/migrations/001_init.sql
+        line: 1
+      - path: db/migrations/002_enhancements.sql
+        line: 1
+    exported_signature:
+      - method: "HTTP GET /api/tasks(query) -> {items,total,page,limit,totalPages}"
+        source_loc: "src/app.js:29"
+        stability: must_preserve
+      - method: "HTTP POST /api/tasks({title,priority?,dueDate?}) -> 201 {id}"
+        source_loc: "src/app.js:54"
+        stability: must_preserve
+      - method: "HTTP PATCH /api/tasks/:id({title}) -> 200 {ok:true}"
+        source_loc: "src/app.js:72"
+        stability: must_preserve
+      - method: "HTTP PATCH /api/tasks/:id/toggle() -> 200 {ok:true}"
+        source_loc: "src/app.js:82"
+        stability: must_preserve
+      - method: "HTTP DELETE /api/tasks/completed() -> 200 {removed}"
+        source_loc: "src/app.js:91"
+        stability: must_preserve
+      - method: "HTTP DELETE /api/tasks/:id() -> 204"
+        source_loc: "src/app.js:96"
+        stability: must_preserve
+    dynamic_entrypoints: []
+    depends_on: []
+    shared_refs: []

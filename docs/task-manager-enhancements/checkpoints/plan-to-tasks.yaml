@@ -1,0 +1,88 @@
+metadata:
+  generated: "2026-12-30"
+  source_plan: "docs/task-manager-enhancements/plan.md"
+  target_tasks: "docs/task-manager-enhancements/plan.md#task-breakdown"
+
+summary:
+  total_plan_items: 6
+  covered_plan_items: 6
+  missing_plan_items: 0
+  coverage_percentage: 100.0
+  total_tasks_generated: 6
+  orphan_tasks: 0
+
+phases:
+  - phase_id: "Phase-3"
+    phase_name: "User Story 1 — Edit a task title"
+    items:
+      - item_id: "3.1"
+        description: "Preserve and verify title editing."
+        tasks:
+          - task_id: "T001"
+            description: "Add prompt-cancel regression coverage and run existing title-edit scenarios."
+  - phase_id: "Phase-4"
+    phase_name: "User Story 2 — Clear completed tasks"
+    items:
+      - item_id: "4.1"
+        description: "Add empty-state acceptance test."
+        tasks:
+          - task_id: "T002"
+            description: "Add disabled-at-zero/enabled-with-completed Playwright coverage."
+      - item_id: "4.2"
+        description: "Derive control state from completed-task count."
+        tasks:
+          - task_id: "T003"
+            description: "Implement initial disabled state and completed-count UI logic."
+      - item_id: "4.3"
+        description: "Preserve bulk-clear behavior."
+        tasks:
+          - task_id: "T004"
+            description: "Run bulk-clear acceptance scenarios."
+  - phase_id: "Phase-5"
+    phase_name: "Documentation and validation"
+    items:
+      - item_id: "5.1"
+        description: "Synchronize feature documentation and tracking."
+        tasks:
+          - task_id: "T005"
+            description: "Update README, project plan, analysis, checklist, and Jira traceability."
+      - item_id: "5.2"
+        description: "Run final validation and record evidence."
+        tasks:
+          - task_id: "T006"
+            description: "Run focused/full Playwright tests and review the build script."
+
+missing_plan_items: []
+orphan_tasks: []
+
+upstream_trace:
+  - plan_item: "3.1"
+    source_requirements: ["REQ-001", "REQ-002", "REQ-003"]
+    tasks: ["T001"]
+    full_trace: "REQ-001,REQ-002,REQ-003 → Phase-3.1 → T001"
+  - plan_item: "4.1"
+    source_requirements: ["REQ-004", "REQ-005", "REQ-006"]
+    tasks: ["T002"]
+    full_trace: "REQ-004,REQ-005,REQ-006 → Phase-4.1 → T002"
+  - plan_item: "4.2"
+    source_requirements: ["REQ-006"]
+    tasks: ["T003"]
+    full_trace: "REQ-006 → Phase-4.2 → T003"
+  - plan_item: "4.3"
+    source_requirements: ["REQ-004", "REQ-005", "REQ-006"]
+    tasks: ["T004"]
+    full_trace: "REQ-004,REQ-005,REQ-006 → Phase-4.3 → T004"
+  - plan_item: "5.1"
+    source_requirements: ["REQ-001", "REQ-002", "REQ-003", "REQ-004", "REQ-005", "REQ-006"]
+    tasks: ["T005"]
+    full_trace: "REQ-001..REQ-006 → Phase-5.1 → T005"
+  - plan_item: "5.2"
+    source_requirements: ["REQ-001", "REQ-002", "REQ-003", "REQ-004", "REQ-005", "REQ-006"]
+    tasks: ["T006"]
+    full_trace: "REQ-001..REQ-006 → Phase-5.2 → T006"
+
+validation:
+  passed: true
+  errors: []
+  warnings:
+    - "Execution of the packaging build remains gated because build.sh invokes npm ci."

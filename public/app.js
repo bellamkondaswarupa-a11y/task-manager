@@ -9,6 +9,7 @@ async function api(url, opts) {
 }
 
 async function load() {
+  $('clearCompleted').disabled = true;
   const p = new URLSearchParams({
     q: $('search').value, status: $('statusFilter').value,
     priority: $('priorityFilter').value, page: state.page, limit: 10,
@@ -17,6 +18,10 @@ async function load() {
   state.totalPages = data.totalPages;
   if (state.page > data.totalPages) { state.page = data.totalPages; return load(); }
   render(data);
+  try {
+    const completed = await api('/api/tasks?status=done&page=1&limit=1');
+    $('clearCompleted').disabled = completed.total === 0;
+  } catch (e) { $('error').textContent = e.message; }
 }
 
 function cell(text, cls) {

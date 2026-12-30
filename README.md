@@ -2,6 +2,10 @@
 
 A small task list app: an Express API, a SQLite database (`better-sqlite3`) and a plain HTML/JavaScript UI.
 
+## Task actions
+
+Use **Edit** beside a task to change its title. **Clear completed** requires confirmation and is disabled when there are no completed tasks; it remains available when completed tasks are hidden by the current search or filters.
+
 ## Run
 
 ```sh

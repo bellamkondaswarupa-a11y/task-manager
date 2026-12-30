@@ -1,0 +1,27 @@
+unit: task-manager-api
+bindings:
+  - type: route-declaration
+    name: "Express JSON API routes"
+    source_loc: "src/app.js:29"
+    target: "GET, POST, PATCH, and DELETE routes under /api/tasks"
+    must_appear_in_target: true
+    notes: "Route registration and handler behavior are defined in createApp(db)."
+  - type: route-declaration
+    name: "JSON request parsing"
+    source_loc: "src/app.js:8"
+    target: "Express JSON middleware"
+    must_appear_in_target: true
+    notes: "Malformed JSON errors are translated to HTTP 400 by the error middleware."
+runtime_config:
+  - key: PORT
+    source_loc: "server.js:3"
+    source: env
+    default_value: "3000"
+    must_appear_in_target: true
+    notes: "TCP port used by the HTTP server."
+  - key: DB_PATH
+    source_loc: "src/db.js:5"
+    source: env
+    default_value: "data/tasks.db"
+    must_appear_in_target: true
+    notes: "SQLite database file path."

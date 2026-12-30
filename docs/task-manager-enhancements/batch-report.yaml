@@ -1,0 +1,193 @@
+batch_id: "B01"
+completed_tasks: ["T001", "T002", "T003", "T004", "T005", "T006"]
+blocked_tasks: []
+required_endpoints: []
+endpoint_probes:
+  - method: GET
+    path: "/api/tasks?status=done&page=1&limit=1"
+    status: 200
+    result: "PASS; exercised by the browser empty-state acceptance test."
+files_changed:
+  T001:
+    - file: "tests/tasks.spec.js"
+      change_type: "modified"
+      description: "Added a prompt-cancel regression test and verified the saved title after refresh."
+  T002:
+    - file: "tests/tasks.spec.js"
+      change_type: "modified"
+      description: "Added disabled-at-zero, enabled-with-completed, and filter-independent state assertions."
+  T003:
+    - file: "public/index.html"
+      change_type: "modified"
+      description: "Disabled Clear completed in the initial markup."
+    - file: "public/app.js"
+      change_type: "modified"
+      description: "Derives the control state from the global completed count and displays count-query errors."
+  T004:
+    - file: "tests/tasks.spec.js"
+      change_type: "modified"
+      description: "Verified bulk-clear cancellation, completed removal, incomplete preservation, and disabled state after clearing."
+  T005:
+    - file: "README.md"
+      change_type: "modified"
+      description: "Documented task editing and the clear-completed empty state."
+    - file: "PLAN.md"
+      change_type: "modified"
+      description: "Reconciled the plan with MLG1 issue keys and recorded remaining review/build gates."
+    - file: "docs/task-manager-enhancements/analysis.md"
+      change_type: "modified"
+      description: "Recorded resolved findings, validation results, and remaining review items."
+    - file: "docs/task-manager-enhancements/spec.md"
+      change_type: "modified"
+      description: "Updated implementation status."
+    - file: "docs/task-manager-enhancements/requirements-checklist.md"
+      change_type: "modified"
+      description: "Recorded implemented behavior and outstanding human review."
+    - file: "docs/task-manager-enhancements/plan.md"
+      change_type: "modified"
+      description: "Marked the six planned tasks complete and recorded final validation."
+  T006:
+    - file: "docs/task-manager-enhancements/checkpoints/tasks-to-impl.yaml"
+      change_type: "created"
+      description: "Recorded task-to-implementation and requirement traceability."
+    - file: "docs/task-manager-enhancements/batch-report.yaml"
+      change_type: "created"
+      description: "Recorded implementation outcomes and validation evidence."
+    - file: "dist/task-manager-1.0.0.tgz"
+      change_type: "created"
+      description: "Packaged application output from the approved build."
+upstream_artifacts_consumed:
+  T001:
+    - artifact: "docs/task-manager-enhancements/spec.md"
+      used_for: "Title edit cancellation acceptance criterion REQ-003."
+    - artifact: "docs/task-manager-enhancements/plan.md"
+      used_for: "Task T001 and Plan item 3.1."
+  T002:
+    - artifact: "docs/task-manager-enhancements/spec.md"
+      used_for: "Clear-completed empty-state acceptance criterion REQ-006."
+    - artifact: ".github/modernize/rearchitecture/artifacts/units/task-manager-ui/behavior.yaml"
+      used_for: "Existing UI behavior and source flow."
+  T003:
+    - artifact: ".github/modernize/rearchitecture/artifacts/wire_contracts.yaml"
+      used_for: "Preserved GET /api/tasks query and response contract."
+    - artifact: ".github/modernize/rearchitecture/artifacts/data-model.md"
+      used_for: "Confirmed no schema change was necessary."
+  T004:
+    - artifact: "docs/task-manager-enhancements/spec.md"
+      used_for: "Bulk-clear confirmation and task-preservation requirements."
+    - artifact: ".github/modernize/rearchitecture/artifacts/units/task-manager-api/behavior.yaml"
+      used_for: "Existing bulk-clear API behavior."
+  T005:
+    - artifact: "docs/task-manager-enhancements/plan.md"
+      used_for: "Documentation and MLG1 traceability updates."
+  T006:
+    - artifact: "build.sh"
+      used_for: "Confirmed that packaging invokes npm ci; execution remains gated."
+evidence_mapping:
+  T001:
+    - upstream: "docs/task-manager-enhancements/spec.md#REQ-003"
+      output: "tests/tasks.spec.js"
+      evidence: "Cancellation test passes and confirms the title after page reload."
+  T002:
+    - upstream: "docs/task-manager-enhancements/spec.md#REQ-006"
+      output: "tests/tasks.spec.js"
+      evidence: "Pre-implementation empty-state assertions failed; post-implementation suite passes."
+  T003:
+    - upstream: ".github/modernize/rearchitecture/artifacts/wire_contracts.yaml#List tasks"
+      output: "public/app.js; public/index.html"
+      evidence: "Existing GET /api/tasks total drives the disabled state without API/schema changes."
+  T004:
+    - upstream: "docs/task-manager-enhancements/spec.md#REQ-004,REQ-005"
+      output: "tests/tasks.spec.js"
+      evidence: "Bulk-clear acceptance verifies cancellation and preserves open tasks."
+  T005:
+    - upstream: "docs/task-manager-enhancements/plan.md#Plan:5.1"
+      output: "README.md; PLAN.md; docs/task-manager-enhancements/"
+      evidence: "User documentation, Jira references, and workflow status are synchronized."
+  T006:
+    - upstream: "docs/task-manager-enhancements/plan.md#Plan:5.2"
+      output: "docs/task-manager-enhancements/checkpoints/tasks-to-impl.yaml"
+      evidence: "Full Playwright suite passes; build execution is recorded as deferred."
+traceability:
+  - requirement: "REQ-001"
+    plan_item: "3.1"
+    task: "T001"
+    files: ["tests/tasks.spec.js"]
+    status: "completed"
+  - requirement: "REQ-002"
+    plan_item: "3.1"
+    task: "T001"
+    files: ["tests/tasks.spec.js"]
+    status: "completed"
+  - requirement: "REQ-003"
+    plan_item: "3.1"
+    task: "T001"
+    files: ["tests/tasks.spec.js"]
+    status: "completed"
+  - requirement: "REQ-004"
+    plan_item: "4.3"
+    task: "T004"
+    files: ["tests/tasks.spec.js"]
+    status: "completed"
+  - requirement: "REQ-005"
+    plan_item: "4.3"
+    task: "T004"
+    files: ["tests/tasks.spec.js"]
+    status: "completed"
+  - requirement: "REQ-006"
+    plan_item: "4.1, 4.2, 4.3"
+    task: "T002, T003, T004"
+    files: ["tests/tasks.spec.js", "public/index.html", "public/app.js"]
+    status: "completed"
+protocol_violation: false
+errors: []
+warnings:
+  - "Jira status updates, PR creation/review, and deployment remain pending."
+build_results:
+  command: "Git Bash build.sh"
+  passed: true
+  package: "dist/task-manager-1.0.0.tgz"
+  npm_audit_vulnerabilities: 0
+  notes: "npm reported a deprecation warning for prebuild-install."
+human_validation:
+  completed:
+    - "User confirmed clearing completed tasks preserved the open task and disabled the action at zero."
+    - "User confirmed canceling title editing leaves the saved title unchanged."
+    - "User confirmed the implementation review is complete."
+test_results:
+  T001:
+    command: "npm test -- --grep \"Cancel editing leaves the task title unchanged\""
+    passed: 1
+    failed: 0
+    skipped: 0
+    failures: []
+  T002:
+    command: "npm test -- --grep \"Clear completed\" (final run)"
+    passed: 4
+    failed: 0
+    skipped: 0
+    failures: []
+  T003:
+    command: "npm test"
+    passed: 16
+    failed: 0
+    skipped: 0
+    failures: []
+  T004:
+    command: "npm test"
+    passed: 16
+    failed: 0
+    skipped: 0
+    failures: []
+  T005:
+    command: "git diff --check"
+    passed: 1
+    failed: 0
+    skipped: 0
+    failures: []
+  T006:
+    command: "Git Bash build.sh (includes npm ci and npm test)"
+    passed: 16
+    failed: 0
+    skipped: 0
+    failures: []

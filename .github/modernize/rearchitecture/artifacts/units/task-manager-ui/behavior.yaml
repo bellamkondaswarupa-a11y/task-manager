@@ -1,0 +1,50 @@
+unit: task-manager-ui
+side_effects:
+  - source_loc: "public/app.js:5"
+    effect: "Sends JSON HTTP requests to the task API."
+    must_preserve: true
+  - source_loc: "public/app.js:68"
+    effect: "Creates a task and clears title and due-date fields after a successful response."
+    must_preserve: true
+  - source_loc: "public/app.js:40"
+    effect: "Toggles completion and reloads the task list."
+    must_preserve: true
+  - source_loc: "public/app.js:57"
+    effect: "Deletes one task and reloads the task list."
+    must_preserve: true
+  - source_loc: "public/app.js:78"
+    effect: "Requests deletion of completed tasks after browser confirmation."
+    must_preserve: true
+branches:
+  - source_loc: "public/app.js:48"
+    condition: "The user cancels the title prompt."
+    behavior: "Leaves the task unchanged and sends no update request."
+    must_preserve: true
+  - source_loc: "public/app.js:53"
+    condition: "The title update API rejects the title."
+    behavior: "Displays the returned error in the alert region and keeps the existing task."
+    must_preserve: true
+  - source_loc: "public/app.js:79"
+    condition: "The user cancels the bulk-delete confirmation."
+    behavior: "Leaves all tasks unchanged and sends no delete request."
+    must_preserve: true
+  - source_loc: "public/app.js:82"
+    condition: "The bulk-delete request succeeds."
+    behavior: "Reloads the task list."
+    must_preserve: true
+  - source_loc: "public/app.js:88"
+    condition: "The search input changes."
+    behavior: "Debounces the list reload by 250 milliseconds and resets to page 1."
+    must_preserve: true
+  - source_loc: "public/app.js:89"
+    condition: "Status or priority filter changes."
+    behavior: "Resets to page 1 and reloads the list."
+    must_preserve: true
+error_paths:
+  - source_loc: "public/app.js:7"
+    trigger: "An API request returns a non-success status."
+    outcome: "The API helper throws the server error message when available, otherwise 'Request failed'."
+    contract: "Callers that catch the error display it in #error; toggle and individual delete handlers do not catch locally."
+    must_preserve: true
+concurrency:
+  model: event-loop

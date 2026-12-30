@@ -74,6 +74,16 @@ test('Edit a task title and persist', async ({ page }) => {
   await expect(row(page, t)).toHaveCount(0);
 });
 
+test('Cancel editing leaves the task title unchanged', async ({ page }) => {
+  const t = 'Keep ' + uid();
+  await add(page, t);
+  page.once('dialog', (d) => d.dismiss());
+  await row(page, t).locator('.edit').click();
+  await expect(row(page, t)).toBeVisible();
+  await page.reload();
+  await expect(row(page, t)).toBeVisible();
+});
+
 for (const [name, badTitle] of [['an empty', '   '], ['a too long', 'x'.repeat(101)]]) {
   test(`Reject editing to ${name} title`, async ({ page }) => {
     const t = 'Keep ' + uid();
@@ -91,8 +101,27 @@ test('Editing a missing task returns 404', async ({ request }) => {
   expect(await r.json()).toEqual({ error: 'Task not found' });
 });
 
+test('Clear completed stays available when its task is hidden by a filter', async ({ page }) => {
+  const done = 'Done ' + uid();
+  await page.request.delete('/api/tasks/completed');
+  await page.reload();
+  await expect(page.locator('#clearCompleted')).toBeDisabled();
+  await add(page, done);
+  await expect(row(page, done)).toBeVisible();
+  await row(page, done).locator('.toggle').check();
+  await expect(row(page, done)).toHaveClass('done');
+  await expect(page.locator('#clearCompleted')).toBeEnabled();
+
+  await page.fill('#search', 'No match ' + uid());
+  await expect(page.locator('#pageInfo')).toContainText('(0 tasks)');
+  await expect(page.locator('#clearCompleted')).toBeEnabled();
+});
+
 test('Clear completed removes only done tasks, after confirmation', async ({ page }) => {
   const done = 'Done ' + uid(), open = 'Open ' + uid();
+  await page.request.delete('/api/tasks/completed');
+  await page.reload();
+  await expect(page.locator('#clearCompleted')).toBeDisabled();
   await add(page, done);
   // Add clears the title box after saving, so wait before typing the next one
   await expect(row(page, done)).toBeVisible();
@@ -100,6 +129,7 @@ test('Clear completed removes only done tasks, after confirmation', async ({ pag
   await expect(row(page, open)).toBeVisible();
   await row(page, done).locator('.toggle').check();
   await expect(row(page, done)).toHaveClass('done');
+  await expect(page.locator('#clearCompleted')).toBeEnabled();
 
   page.once('dialog', (d) => d.dismiss());
   await page.click('#clearCompleted');
@@ -110,6 +140,7 @@ test('Clear completed removes only done tasks, after confirmation', async ({ pag
   await page.click('#clearCompleted');
   await expect(row(page, done)).toHaveCount(0);
   await expect(row(page, open)).toBeVisible();
+  await expect(page.locator('#clearCompleted')).toBeDisabled();
 });
 
 test('Clear completed returns the count removed', async ({ request }) => {

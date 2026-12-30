@@ -1,0 +1,97 @@
+contracts:
+  - name: "List tasks"
+    unit: task-manager-api
+    type: rest
+    stability: must_preserve
+    source_loc: "src/app.js:29"
+    contract:
+      method: "GET"
+      path: "/api/tasks"
+      request: "Optional q, status, priority, page, and limit query parameters."
+      response: "200 JSON {items,total,page,limit,totalPages}; items are newest first."
+      error: "400 JSON {error:'Invalid priority'} for unsupported priority."
+      auth: "None implemented."
+    target_contract:
+      method: "Keep GET /api/tasks and its existing response envelope."
+      notes: "No framework or protocol migration is in scope."
+    semantic_divergence: []
+  - name: "Create task"
+    unit: task-manager-api
+    type: rest
+    stability: must_preserve
+    source_loc: "src/app.js:54"
+    contract:
+      method: "POST"
+      path: "/api/tasks"
+      request: "JSON {title, priority?, dueDate?}."
+      response: "201 JSON {id}."
+      error: "400 for title, priority, date, or malformed JSON validation; unexpected errors return 500."
+      auth: "None implemented."
+    target_contract:
+      method: "Keep POST /api/tasks with the current request and response shape."
+      notes: "No framework or protocol migration is in scope."
+    semantic_divergence: []
+  - name: "Edit task title"
+    unit: task-manager-api
+    type: rest
+    stability: must_preserve
+    source_loc: "src/app.js:72"
+    contract:
+      method: "PATCH"
+      path: "/api/tasks/:id"
+      request: "JSON {title}."
+      response: "200 JSON {ok:true}."
+      error: "400 for invalid ID or title; 404 JSON {error:'Task not found'}."
+      auth: "None implemented."
+    target_contract:
+      method: "Keep PATCH /api/tasks/:id and its existing response and error shapes."
+      notes: "Title validation trims whitespace and accepts 1–100 characters."
+    semantic_divergence: []
+  - name: "Toggle task completion"
+    unit: task-manager-api
+    type: rest
+    stability: must_preserve
+    source_loc: "src/app.js:82"
+    contract:
+      method: "PATCH"
+      path: "/api/tasks/:id/toggle"
+      request: "No body."
+      response: "200 JSON {ok:true}."
+      error: "400 for invalid ID; 404 JSON {error:'Task not found'}."
+      auth: "None implemented."
+    target_contract:
+      method: "Keep PATCH /api/tasks/:id/toggle and its existing response and error shapes."
+      notes: "A successful call inverts the done value."
+    semantic_divergence: []
+  - name: "Clear completed tasks"
+    unit: task-manager-api
+    type: rest
+    stability: must_preserve
+    source_loc: "src/app.js:91"
+    contract:
+      method: "DELETE"
+      path: "/api/tasks/completed"
+      request: "No body."
+      response: "200 JSON {removed:<integer>}."
+      error: "Unexpected errors return 500 JSON {error:'Internal server error'}."
+      auth: "None implemented."
+    target_contract:
+      method: "Keep DELETE /api/tasks/completed and its removed-count response."
+      notes: "Deletes all completed tasks, independent of list filters and pagination."
+    semantic_divergence: []
+  - name: "Delete one task"
+    unit: task-manager-api
+    type: rest
+    stability: must_preserve
+    source_loc: "src/app.js:96"
+    contract:
+      method: "DELETE"
+      path: "/api/tasks/:id"
+      request: "No body."
+      response: "204 with no body."
+      error: "400 for invalid ID; 404 JSON {error:'Task not found'}."
+      auth: "None implemented."
+    target_contract:
+      method: "Keep DELETE /api/tasks/:id and its current status and error shapes."
+      notes: "No framework or protocol migration is in scope."
+    semantic_divergence: []
