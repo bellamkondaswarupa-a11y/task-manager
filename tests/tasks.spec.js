@@ -59,6 +59,71 @@ test('Reject a malformed JSON body with 400', async ({ request }) => {
   expect(await r.json()).toEqual({ error: 'Malformed JSON body' });
 });
 
+const editTitle = async (page, title, newTitle) => {
+  page.once('dialog', (d) => d.accept(newTitle));
+  await row(page, title).locator('.edit').click();
+};
+
+test('Edit a task title and persist', async ({ page }) => {
+  const t = 'Draft ' + uid(), renamed = 'Final ' + uid();
+  await add(page, t);
+  await editTitle(page, t, renamed);
+  await expect(row(page, renamed)).toBeVisible();
+  await page.reload();
+  await expect(row(page, renamed)).toBeVisible();
+  await expect(row(page, t)).toHaveCount(0);
+});
+
+for (const [name, badTitle] of [['an empty', '   '], ['a too long', 'x'.repeat(101)]]) {
+  test(`Reject editing to ${name} title`, async ({ page }) => {
+    const t = 'Keep ' + uid();
+    await add(page, t);
+    await editTitle(page, t, badTitle);
+    await expect(page.locator('#error')).toContainText('Title is required (max 100 characters)');
+    await page.reload();
+    await expect(row(page, t)).toBeVisible();
+  });
+}
+
+test('Editing a missing task returns 404', async ({ request }) => {
+  const r = await request.patch('/api/tasks/999999999', { data: { title: 'Ghost' } });
+  expect(r.status()).toBe(404);
+  expect(await r.json()).toEqual({ error: 'Task not found' });
+});
+
+test('Clear completed removes only done tasks, after confirmation', async ({ page }) => {
+  const done = 'Done ' + uid(), open = 'Open ' + uid();
+  await add(page, done);
+  // Add clears the title box after saving, so wait before typing the next one
+  await expect(row(page, done)).toBeVisible();
+  await add(page, open);
+  await expect(row(page, open)).toBeVisible();
+  await row(page, done).locator('.toggle').check();
+  await expect(row(page, done)).toHaveClass('done');
+
+  page.once('dialog', (d) => d.dismiss());
+  await page.click('#clearCompleted');
+  await page.reload();
+  await expect(row(page, done)).toBeVisible();
+
+  page.once('dialog', (d) => d.accept());
+  await page.click('#clearCompleted');
+  await expect(row(page, done)).toHaveCount(0);
+  await expect(row(page, open)).toBeVisible();
+});
+
+test('Clear completed returns the count removed', async ({ request }) => {
+  await request.delete('/api/tasks/completed');
+  for (let i = 0; i < 2; i++) {
+    const { id } = await (await request.post('/api/tasks', { data: { title: 'Count ' + uid() } })).json();
+    await request.patch(`/api/tasks/${id}/toggle`);
+  }
+  const r = await request.delete('/api/tasks/completed');
+  expect(r.status()).toBe(200);
+  expect(await r.json()).toEqual({ removed: 2 });
+  expect(await (await request.delete('/api/tasks/completed')).json()).toEqual({ removed: 0 });
+});
+
 test('Pagination shows 10 per page', async ({ page }) => {
   for (let i = 0; i < 12; i++) {
     const r = await page.request.post('/api/tasks', { data: { title: `Page task ${i} ${uid()}` } });
