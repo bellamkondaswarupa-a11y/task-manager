@@ -87,6 +87,12 @@ function createApp(db) {
     res.json({ ok: true });
   });
 
+  // Must precede /:id, which would otherwise match "completed"
+  app.delete('/api/tasks/completed', (req, res) => {
+    const r = db.prepare('DELETE FROM tasks WHERE done = 1').run();
+    res.json({ removed: r.changes });
+  });
+
   app.delete('/api/tasks/:id', (req, res) => {
     const id = parseId(req, res);
     if (id === null) return;

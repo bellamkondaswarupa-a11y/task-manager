@@ -75,6 +75,15 @@ $('add').onclick = async () => {
   } catch (e) { $('error').textContent = e.message; }
 };
 
+$('clearCompleted').onclick = async () => {
+  if (!window.confirm('Delete all completed tasks?')) return;
+  $('error').textContent = '';
+  try {
+    await api('/api/tasks/completed', { method: 'DELETE' });
+    load();
+  } catch (e) { $('error').textContent = e.message; }
+};
+
 let timer;
 $('search').oninput = () => { clearTimeout(timer); timer = setTimeout(() => { state.page = 1; load(); }, 250); };
 $('statusFilter').onchange = $('priorityFilter').onchange = () => { state.page = 1; load(); };
