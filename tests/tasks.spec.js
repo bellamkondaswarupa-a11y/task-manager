@@ -50,6 +50,15 @@ test('Delete a task', async ({ page }) => {
   await expect(row(page, t)).toHaveCount(0);
 });
 
+test('Reject a malformed JSON body with 400', async ({ request }) => {
+  const r = await request.post('/api/tasks', {
+    headers: { 'Content-Type': 'application/json' },
+    data: Buffer.from('{"title":'),
+  });
+  expect(r.status()).toBe(400);
+  expect(await r.json()).toEqual({ error: 'Malformed JSON body' });
+});
+
 test('Pagination shows 10 per page', async ({ page }) => {
   for (let i = 0; i < 12; i++) {
     const r = await page.request.post('/api/tasks', { data: { title: `Page task ${i} ${uid()}` } });
