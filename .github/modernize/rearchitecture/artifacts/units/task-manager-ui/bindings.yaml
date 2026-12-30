@@ -1,0 +1,15 @@
+unit: task-manager-ui
+bindings:
+  - type: convention
+    name: "DOM IDs used by the browser controller"
+    source_loc: "public/index.html:14"
+    target: "public/app.js DOM lookup helper"
+    must_appear_in_target: true
+    notes: "The browser code binds to search, statusFilter, priorityFilter, clearCompleted, title, priority, dueDate, add, error, list, pageInfo, prev, and next IDs."
+  - type: route-declaration
+    name: "Static task-list page"
+    source_loc: "src/app.js:9"
+    target: "GET / served from public/"
+    must_appear_in_target: true
+    notes: "Express static middleware serves index.html, app.js, and styles.css."
+runtime_config: []

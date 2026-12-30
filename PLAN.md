@@ -1,34 +1,33 @@
-\# Plan: Task Manager enhancements
+# Plan: Task Manager enhancements
 
+## Scope
 
+- Epic MLG1-1: Task Manager enhancements
+- MLG1-5: Edit task title (`PATCH /api/tasks/:id`)
+- MLG1-2: Clear completed tasks (`DELETE /api/tasks/completed`)
+- MLG1-3: Playwright tests for new features
+- MLG1-4: Plan, README and build script
 
-\## Scope
+## Milestones
 
-\- MMLG-2: Edit task title (PATCH /api/tasks/:id)
+1. [x] Preserve the existing title-edit and completed-task API behavior.
+2. [x] Keep Clear completed disabled when no completed tasks exist; derive its state from the global completed count, not the visible filter.
+3. [x] Add Playwright coverage for title-edit cancellation and the clear-action empty state.
+4. [x] Update the README and synchronize Jira references with the MLG1 backlog.
+5. [x] Run `npm test`; all 16 Playwright tests pass.
+6. [x] Run `build.sh` through Git Bash after approval; it restored dependencies, passed all tests, and created `dist/task-manager-1.0.0.tgz`.
+7. [x] Verify the local app responds at `http://localhost:3000`.
 
-\- MMLG-3: Clear completed tasks (DELETE /api/tasks/completed)
+## Definition of done
 
-\- MMLG-4: Playwright tests for both features
+- [x] All 16 Playwright tests pass.
+- [x] Packaging build executed after separate approval.
+- [x] Implementation reviewed.
+- [ ] PR reviewed and merged into `main`.
 
+Jira issue statuses remain unchanged; no issues were marked complete.
 
+## Known issues
 
-\## Milestones
-
-1\. API: add PATCH and DELETE completed endpoints, with validation and 404 handling
-
-2\. UI: Edit button and Clear completed button
-
-3\. Tests: add Playwright tests for both features
-
-4\. Run `npm test` and confirm all tests pass
-
-
-
-\## Definition of done
-
-\- All Playwright tests pass (baseline 7 plus the new ones)
-
-\- Each commit mentions its Jira key
-
-\- PR reviewed and merged into main
-
+- Add clears the title box only after the save returns, so text typed for the next task in that window is lost.
+- Request body errors other than malformed JSON (such as an oversized payload) return 500.

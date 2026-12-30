@@ -1,0 +1,108 @@
+unit: task-manager-api
+side_effects:
+  - source_loc: "src/app.js:29"
+    effect: "Reads matching tasks and their total count from SQLite."
+    must_preserve: true
+  - source_loc: "src/app.js:67"
+    effect: "Inserts a task with title, priority, and optional due date."
+    must_preserve: true
+  - source_loc: "src/app.js:77"
+    effect: "Updates the title of the selected task."
+    must_preserve: true
+  - source_loc: "src/app.js:85"
+    effect: "Toggles the selected task's done value."
+    must_preserve: true
+  - source_loc: "src/app.js:92"
+    effect: "Deletes every row whose done value is 1 and reports the number removed."
+    must_preserve: true
+  - source_loc: "src/app.js:99"
+    effect: "Deletes the selected task."
+    must_preserve: true
+branches:
+  - source_loc: "src/app.js:13"
+    condition: "Task ID is not a positive integer."
+    behavior: "Returns HTTP 400 with {error:'Invalid id'}."
+    must_preserve: true
+  - source_loc: "src/app.js:22"
+    condition: "Title is absent, blank after trimming, or longer than 100 characters."
+    behavior: "Returns HTTP 400 with a title validation error."
+    must_preserve: true
+  - source_loc: "src/app.js:38"
+    condition: "Status query is open."
+    behavior: "Returns only tasks whose done value is 0."
+    must_preserve: true
+  - source_loc: "src/app.js:39"
+    condition: "Status query is done."
+    behavior: "Returns only tasks whose done value is 1."
+    must_preserve: true
+  - source_loc: "src/app.js:41"
+    condition: "Priority query is present but not Low, Medium, or High."
+    behavior: "Returns HTTP 400 with {error:'Invalid priority'}."
+    must_preserve: true
+  - source_loc: "src/app.js:58"
+    condition: "Create priority is outside Low, Medium, or High."
+    behavior: "Returns HTTP 400 with a priority validation error."
+    must_preserve: true
+  - source_loc: "src/app.js:61"
+    condition: "Due date is not a valid YYYY-MM-DD date."
+    behavior: "Returns HTTP 400 with {error:'Invalid due date'}."
+    must_preserve: true
+  - source_loc: "src/app.js:63"
+    condition: "Due date is before the current UTC date."
+    behavior: "Returns HTTP 400 with {error:'Due date cannot be in the past'}."
+    must_preserve: true
+  - source_loc: "src/app.js:78"
+    condition: "Title update affects no task row."
+    behavior: "Returns HTTP 404 with {error:'Task not found'}."
+    must_preserve: true
+  - source_loc: "src/app.js:105"
+    condition: "JSON parser reports malformed JSON."
+    behavior: "Returns HTTP 400 with {error:'Malformed JSON body'}."
+    must_preserve: true
+  - source_loc: "src/app.js:108"
+    condition: "An error other than malformed JSON reaches the error middleware."
+    behavior: "Logs the error and returns HTTP 500 with {error:'Internal server error'}."
+    must_preserve: true
+error_paths:
+  - source_loc: "src/app.js:13"
+    trigger: "An ID path parameter is invalid."
+    outcome: "HTTP 400 JSON error."
+    contract: "{error:'Invalid id'}"
+    must_preserve: true
+  - source_loc: "src/app.js:22"
+    trigger: "A title is blank or exceeds 100 characters."
+    outcome: "HTTP 400 JSON error."
+    contract: "{error:'Title is required (max 100 characters)'}"
+    must_preserve: true
+  - source_loc: "src/app.js:78"
+    trigger: "A title update targets a missing task."
+    outcome: "HTTP 404 JSON error."
+    contract: "{error:'Task not found'}"
+    must_preserve: true
+  - source_loc: "src/app.js:86"
+    trigger: "A completion toggle targets a missing task."
+    outcome: "HTTP 404 JSON error."
+    contract: "{error:'Task not found'}"
+    must_preserve: true
+  - source_loc: "src/app.js:100"
+    trigger: "An individual delete targets a missing task."
+    outcome: "HTTP 404 JSON error."
+    contract: "{error:'Task not found'}"
+    must_preserve: true
+  - source_loc: "src/app.js:105"
+    trigger: "The JSON body is malformed."
+    outcome: "HTTP 400 JSON error."
+    contract: "{error:'Malformed JSON body'}"
+    must_preserve: true
+  - source_loc: "src/app.js:108"
+    trigger: "An unexpected parser or server error occurs."
+    outcome: "Error is logged and HTTP 500 JSON is returned."
+    contract: "{error:'Internal server error'}"
+    must_preserve: true
+concurrency:
+  model: event-loop
+  tx_boundary:
+    source_loc: "src/db.js:14"
+    scope: "Each startup migration's SQL and its schema_migrations insert execute atomically; request handlers issue individual synchronous SQLite statements."
+    isolation: "SQLite transaction defaults; no custom isolation level is configured."
+    must_preserve: true

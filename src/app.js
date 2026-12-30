@@ -17,6 +17,15 @@ function createApp(db) {
     return id;
   };
 
+  const parseTitle = (value, res) => {
+    const title = typeof value === 'string' ? value.trim() : '';
+    if (!title || title.length > 100) {
+      res.status(400).json({ error: 'Title is required (max 100 characters)' });
+      return null;
+    }
+    return title;
+  };
+
   app.get('/api/tasks', (req, res) => {
     const q = String(req.query.q || '').trim();
     const status = req.query.status;
@@ -43,9 +52,9 @@ function createApp(db) {
   });
 
   app.post('/api/tasks', (req, res) => {
-    const { title, priority = 'Medium', dueDate } = req.body || {};
-    if (typeof title !== 'string' || !title.trim() || title.trim().length > 100)
-      return res.status(400).json({ error: 'Title is required (max 100 characters)' });
+    const { priority = 'Medium', dueDate } = req.body || {};
+    const title = parseTitle(req.body?.title, res);
+    if (title === null) return;
     if (!PRIORITIES.includes(priority))
       return res.status(400).json({ error: 'Priority must be Low, Medium or High' });
     if (dueDate) {
@@ -56,8 +65,18 @@ function createApp(db) {
     }
     const r = db
       .prepare('INSERT INTO tasks(title, priority, due_date) VALUES (?,?,?)')
-      .run(title.trim(), priority, dueDate || null);
+      .run(title, priority, dueDate || null);
     res.status(201).json({ id: Number(r.lastInsertRowid) });
+  });
+
+  app.patch('/api/tasks/:id', (req, res) => {
+    const id = parseId(req, res);
+    if (id === null) return;
+    const title = parseTitle(req.body?.title, res);
+    if (title === null) return;
+    const r = db.prepare('UPDATE tasks SET title = ? WHERE id = ?').run(title, id);
+    if (!r.changes) return res.status(404).json({ error: 'Task not found' });
+    res.json({ ok: true });
   });
 
   app.patch('/api/tasks/:id/toggle', (req, res) => {
@@ -66,6 +85,12 @@ function createApp(db) {
     const r = db.prepare('UPDATE tasks SET done = 1 - done WHERE id = ?').run(id);
     if (!r.changes) return res.status(404).json({ error: 'Task not found' });
     res.json({ ok: true });
+  });
+
+  // Must precede /:id, which would otherwise match "completed"
+  app.delete('/api/tasks/completed', (req, res) => {
+    const r = db.prepare('DELETE FROM tasks WHERE done = 1').run();
+    res.json({ removed: r.changes });
   });
 
   app.delete('/api/tasks/:id', (req, res) => {
@@ -77,6 +102,8 @@ function createApp(db) {
   });
 
   app.use((err, req, res, next) => {
+    if (err.type === 'entity.parse.failed')
+      return res.status(400).json({ error: 'Malformed JSON body' });
     console.error(err);
     res.status(500).json({ error: 'Internal server error' });
   });

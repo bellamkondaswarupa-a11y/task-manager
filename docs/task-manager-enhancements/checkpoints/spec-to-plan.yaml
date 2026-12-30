@@ -1,0 +1,89 @@
+metadata:
+  generated: "2026-12-30"
+  source_spec: "docs/task-manager-enhancements/spec.md"
+  target_plan: "docs/task-manager-enhancements/plan.md"
+
+summary:
+  total_requirements: 6
+  covered_requirements: 6
+  missing_requirements: 0
+  coverage_percentage: 100.0
+
+requirements:
+  - req_id: "REQ-001"
+    req_description: "Edit an existing task title."
+    priority: "P1"
+    plan_mapping:
+      phase: "Phase-3"
+      phase_name: "User Story 1 — Edit a task title"
+      items:
+        - item_id: "3.1"
+          description: "Preserve and verify title editing."
+    notes: "Existing implementation and Playwright coverage are in place; plan calls for regression verification."
+  - req_id: "REQ-002"
+    req_description: "Trim and validate title length."
+    priority: "P1"
+    plan_mapping:
+      phase: "Phase-3"
+      phase_name: "User Story 1 — Edit a task title"
+      items:
+        - item_id: "3.1"
+          description: "Preserve and verify title editing."
+    notes: "Existing API validation and invalid-title tests cover this requirement."
+  - req_id: "REQ-003"
+    req_description: "Preserve title after save and cancel."
+    priority: "P1"
+    plan_mapping:
+      phase: "Phase-3"
+      phase_name: "User Story 1 — Edit a task title"
+      items:
+        - item_id: "3.1"
+          description: "Preserve and verify title editing."
+    notes: "Existing persistence and prompt-cancel behavior are regression tested."
+  - req_id: "REQ-004"
+    req_description: "Confirm bulk clear of completed tasks."
+    priority: "P1"
+    plan_mapping:
+      phase: "Phase-4"
+      phase_name: "User Story 2 — Clear completed tasks"
+      items:
+        - item_id: "4.1"
+          description: "Add empty-state acceptance test."
+        - item_id: "4.3"
+          description: "Preserve bulk-clear behavior."
+    notes: "Existing confirmation and cancellation scenarios remain required."
+  - req_id: "REQ-005"
+    req_description: "Remove completed tasks and preserve incomplete tasks."
+    priority: "P1"
+    plan_mapping:
+      phase: "Phase-4"
+      phase_name: "User Story 2 — Clear completed tasks"
+      items:
+        - item_id: "4.1"
+          description: "Add empty-state acceptance test."
+        - item_id: "4.3"
+          description: "Preserve bulk-clear behavior."
+    notes: "Existing end-to-end and API count tests cover bulk deletion."
+  - req_id: "REQ-006"
+    req_description: "Disable the clear action when there are no completed tasks."
+    priority: "P1"
+    plan_mapping:
+      phase: "Phase-4"
+      phase_name: "User Story 2 — Clear completed tasks"
+      items:
+        - item_id: "4.1"
+          description: "Add empty-state acceptance test."
+        - item_id: "4.2"
+          description: "Derive control state from completed-task count."
+        - item_id: "4.3"
+          description: "Preserve bulk-clear behavior."
+    notes: "This is the identified implementation gap."
+
+missing_requirements: []
+orphan_plan_items: []
+
+validation:
+  passed: true
+  errors: []
+  warnings:
+    - "No project constitution was found; the plan records this absence."
