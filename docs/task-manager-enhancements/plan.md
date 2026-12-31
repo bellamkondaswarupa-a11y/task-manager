@@ -109,10 +109,10 @@ No API route, database migration, new package, or framework change is planned.
   - `infra-tier`: No external infrastructure required; tests use SQLite.
   - `browser-tier`: Playwright Chromium; no fallback is planned because the current suite already runs successfully.
 - **Environment requirements**: Node.js/npm and the Playwright browser already used by the existing suite.
-- **knownGaps**: Jira status updates and PR creation/review remain pending. Deployment from the packaged archive was not verified.
+- **knownGaps**: No capstone completion gaps remain. The add-input race and oversized-body error handling are deferred product risks. PR #2 is merged, all MLG1 issues are Done, and the packaged archive was started successfully with production dependencies and returned HTTP 200.
 - **Test data strategy**: Use the existing per-run database configured by `playwright.config.js` and unique task titles in tests.
 - **Acceptance criteria**: Every REQ scenario passes; no completed task remains after confirmed clear; no incomplete task is deleted; empty-state control is not actionable.
-- **Validation review expectations**: Human reviewer checks the filtered-list empty-state case, title edit regression, full test result, and documentation/Jira traceability before approving merge.
+- **Validation review expectations**: Human review confirmed the filtered-list empty-state case, title-edit regression, full test result, and documentation/Jira traceability; PR #2 was merged and Jira MLG1-1 through MLG1-5 were transitioned to Done.
 
 ## Requirement Mapping
 
